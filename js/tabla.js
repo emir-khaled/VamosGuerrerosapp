@@ -1,43 +1,52 @@
 // ==========================================================
 // TABLA.JS
-// Contiene la función que dibuja la tabla de registros.
-// Depende de "registros" (datos.js) y de "mostrarDetalle"
-// (definida en detalle.js, pero usada aquí dentro de un
-// evento, así que el orden de carga no es un problema).
+// Dibuja la tabla principal de centros a partir de la lista que
+// recibe (busqueda.js la obtiene de la base de datos).
+// No consulta la base por su cuenta.
 // ==========================================================
 
 const cuerpoTabla = document.getElementById('cuerpo-tabla');
 const sinResultados = document.getElementById('sin-resultados');
 
-// Dibuja la tabla en pantalla, a partir de una lista de registros.
-const dibujarTabla = (listaRegistros) => {
+// Crea una celda con texto. textContent evita que lo escrito por el
+// usuario se interprete como HTML.
+const crearCelda = (texto) => {
+  const celda = document.createElement('td');
+  celda.textContent = texto ?? '';
+  return celda;
+};
 
-  // Vaciamos la tabla (borramos cualquier fila anterior).
+// Muestra un mensaje en lugar de las filas (sin resultados o error).
+const mostrarErrorTabla = (texto) => {
+  cuerpoTabla.innerHTML = '';
+  sinResultados.textContent = texto;
+  sinResultados.style.display = 'block';
+};
+
+// Dibuja una fila por centro. Cada fila conserva el objeto completo
+// del centro (con su id) para abrir su detalle al hacer clic.
+const pintarTabla = (centros) => {
   cuerpoTabla.innerHTML = '';
 
-  // Si la lista está vacía, mostramos el mensaje de "sin resultados".
-  if (listaRegistros.length === 0) {
-    sinResultados.style.display = 'block';
+  if (centros.length === 0) {
+    mostrarErrorTabla('No se encontraron registros.');
     return;
-  } else {
-    sinResultados.style.display = 'none';
   }
 
-  // Creamos una fila por cada registro.
-  listaRegistros.forEach((registro) => {
+  sinResultados.style.display = 'none';
+
+  centros.forEach((centro) => {
     const fila = document.createElement('tr');
+    fila.dataset.id = centro.id;
 
-    fila.innerHTML = `
-      <td>${registro.encargado}</td>
-      <td>${registro.telefono}</td>
-      <td>${registro.domicilio}</td>
-      <td>${registro.centroAcopio}</td>
-    `;
+    fila.append(
+      crearCelda(centro.encargado_nombre),
+      crearCelda(centro.encargado_telefono),
+      crearCelda(centro.domicilio),
+      crearCelda(centro.nombre)
+    );
 
-    // Al hacer clic en la fila, mostramos el detalle de ESTE registro.
-    fila.addEventListener('click', () => {
-      mostrarDetalle(registro);
-    });
+    fila.addEventListener('click', () => mostrarDetalle(centro));
 
     cuerpoTabla.appendChild(fila);
   });

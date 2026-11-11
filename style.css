@@ -334,6 +334,19 @@ tbody tr:hover {
   border-color: #dc2626;
 }
 
+#formulario-alta-centro select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #ffffff;
+}
+
+#formulario-alta-centro select.campo-invalido {
+  border-color: #dc2626;
+}
+
 .mensaje-error {
   display: none;
   color: #dc2626;

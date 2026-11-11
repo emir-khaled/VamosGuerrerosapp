@@ -11,3 +11,6 @@ Thumbs.db
 .idea/
 
 package-lock.json
+*.db
+*.db-wal
+*.db-shm

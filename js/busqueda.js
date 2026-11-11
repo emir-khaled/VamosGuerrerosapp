@@ -1,25 +1,53 @@
 // ==========================================================
 // BUSQUEDA.JS
-// Contiene la lógica de la barra de búsqueda.
-// Depende de "registros" (datos.js) y "dibujarTabla" (tabla.js),
-// usadas dentro de un evento, por lo que el orden no es crítico.
+// Consulta la base de datos con window.api.buscarCentros y
+// entrega el resultado a tabla.js para que lo dibuje.
+//
+// - Espera 250 ms después de la última tecla (debounce).
+// - Descarta respuestas viejas: si una consulta llega después
+//   de una más reciente, no se dibuja.
+// - Recarga la lista al volver a la pantalla principal, con el
+//   texto que siga escrito en el buscador.
 // ==========================================================
 
 const buscador = document.getElementById('buscador');
 
-// Escuchamos cada vez que el usuario escribe en el buscador.
+const ESPERA_MS = 250;
+const LIMITE_TEXTO = 100;
+
+let ultimaConsulta = 0;
+let temporizador = null;
+
+const consultarCentros = async (texto = '') => {
+  const consulta = ++ultimaConsulta;
+  const textoLimpio = texto.trim().slice(0, LIMITE_TEXTO);
+
+  try {
+    const centros = await window.api.buscarCentros(textoLimpio);
+
+    if (consulta === ultimaConsulta) {
+      pintarTabla(centros);
+    }
+  } catch (error) {
+    if (consulta === ultimaConsulta) {
+      console.error('No se pudieron cargar los centros:', error);
+      mostrarErrorTabla('No se pudieron cargar los centros.');
+    }
+  }
+};
+
 buscador.addEventListener('input', () => {
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => {
+    consultarCentros(buscador.value);
+  }, ESPERA_MS);
+});
 
-  const textoBusqueda = buscador.value.trim().toLowerCase();
+// navegacion.js dispara este evento al volver a la pantalla principal.
+document.addEventListener('pantalla:principal', () => {
+  clearTimeout(temporizador);
+  consultarCentros(buscador.value);
+});
 
-  // Filtramos los registros por encargado, domicilio o centro.
-  const registrosFiltrados = registros.filter((registro) => {
-    return (
-      registro.encargado.toLowerCase().includes(textoBusqueda) ||
-      registro.domicilio.toLowerCase().includes(textoBusqueda) ||
-      registro.centroAcopio.toLowerCase().includes(textoBusqueda)
-    );
-  });
-
-  dibujarTabla(registrosFiltrados);
-}); 
+// Carga inicial al abrir la app.
+consultarCentros(buscador.value);

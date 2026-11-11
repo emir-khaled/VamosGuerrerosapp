@@ -1,92 +1,68 @@
 // ==========================================================
 // DETALLE.JS
-// Contiene todo lo relacionado a la pantalla de detalle:
-// mostrarla, y manejar sus pestañas y sub-pestañas.
+// Abre la pantalla de detalle de un centro y controla sus
+// pestañas y sub-pestañas. Al abrir un centro avisa con el
+// evento "centro:abierto" para que historial, captura y
+// gestionar carguen sus datos.
 // ==========================================================
 
-// Guardamos aquí el registro que el usuario seleccionó,
-// por si se necesita más adelante (por ejemplo, al modificar).
-let registroSeleccionado = null;
+let centroSeleccionado = null;
 
-const pantallaDetalle = document.getElementById('pantalla-detalle');
 const nombreCentroDetalle = document.getElementById('nombre-centro-detalle');
-
-// Pestañas principales (Historial / Realizar captura nueva / Gestionar datos).
+const nombreCentroBaja = document.getElementById('nombre-centro-baja');
 const botonesPestana = document.querySelectorAll('.boton-pestana');
-const contenidosPestana = document.querySelectorAll('.contenido-pestana');
-
-// Sub-pestañas (dentro de "Gestionar datos": Modificar datos / Dar de baja).
 const botonesSubpestana = document.querySelectorAll('.boton-subpestana');
-const contenidosSubpestana = document.querySelectorAll('.contenido-subpestana');
 
-// Muestra la pantalla de detalle para un registro específico.
-const mostrarDetalle = (registro) => {
-  registroSeleccionado = registro;
-
-  nombreCentroDetalle.textContent = registro.centroAcopio;
-
-  document.getElementById('pantalla-principal').classList.remove('activa');
-  pantallaDetalle.classList.add('activa');
-
-  // Cada vez que entramos al detalle, reiniciamos las pestañas
-  // para que siempre abra en "Historial de entregas" por defecto.
-  activarPestana('historial');
-
-  // Dibujamos la tabla de historial de entregas.
-  // (Por ahora son datos de prueba, iguales para cualquier centro.)
-  dibujarHistorial(historialEntregas);
-
-  // Rellenamos el formulario de "Modificar datos" con la
-  // información actual de este centro (definida en gestionar-datos.js).
-  precargarFormularioModificar(registro);
-};
-
-// Activa una pestaña principal específica (y desactiva las demás).
-const activarPestana = (nombrePestana) => {
+// Muestra una pestaña principal y oculta las demás.
+const activarPestana = (nombre) => {
   botonesPestana.forEach((boton) => {
-    boton.classList.remove('activa');
+    boton.classList.toggle('activa', boton.dataset.pestana === nombre);
   });
 
-  contenidosPestana.forEach((contenido) => {
-    contenido.classList.remove('activa');
+  document.querySelectorAll('.contenido-pestana').forEach((contenido) => {
+    contenido.classList.toggle('activa', contenido.id === `contenido-${nombre}`);
   });
 
-  document.querySelector(`[data-pestana="${nombrePestana}"]`).classList.add('activa');
-  document.getElementById(`contenido-${nombrePestana}`).classList.add('activa');
-
-  // Si entramos a "Gestionar datos", reiniciamos también
-  // la sub-pestaña para que siempre abra en "Modificar datos".
-  if (nombrePestana === 'gestionar') {
+  // Al entrar a "Gestionar datos", siempre se abre "Modificar datos".
+  if (nombre === 'gestionar') {
     activarSubpestana('modificar');
   }
 };
 
-// Activa una sub-pestaña específica (dentro de "Gestionar datos").
-const activarSubpestana = (nombreSubpestana) => {
+// Muestra una sub-pestaña dentro de "Gestionar datos".
+const activarSubpestana = (nombre) => {
   botonesSubpestana.forEach((boton) => {
-    boton.classList.remove('activa');
+    boton.classList.toggle('activa', boton.dataset.subpestana === nombre);
   });
 
-  contenidosSubpestana.forEach((contenido) => {
-    contenido.classList.remove('activa');
+  document.querySelectorAll('.contenido-subpestana').forEach((contenido) => {
+    contenido.classList.toggle('activa', contenido.id === `subcontenido-${nombre}`);
   });
-
-  document.querySelector(`[data-subpestana="${nombreSubpestana}"]`).classList.add('activa');
-  document.getElementById(`subcontenido-${nombreSubpestana}`).classList.add('activa');
 };
 
-// Conectamos cada botón de pestaña principal con su función.
+// Abre el detalle del centro recibido desde la tabla.
+// textContent evita que el nombre se interprete como HTML.
+const mostrarDetalle = (centro) => {
+  centroSeleccionado = centro;
+
+  nombreCentroDetalle.textContent = centro.nombre;
+  nombreCentroBaja.textContent = centro.nombre;
+
+  document.dispatchEvent(new CustomEvent('centro:seleccionado', { detail: centro }));
+  activarPestana('historial');
+  cambiarPantalla('pantalla-detalle');
+
+  document.dispatchEvent(new CustomEvent('centro:abierto', { detail: centro }));
+};
+
 botonesPestana.forEach((boton) => {
   boton.addEventListener('click', () => {
-    const nombrePestana = boton.getAttribute('data-pestana');
-    activarPestana(nombrePestana);
+    activarPestana(boton.dataset.pestana);
   });
 });
 
-// Conectamos cada botón de sub-pestaña con su función.
 botonesSubpestana.forEach((boton) => {
   boton.addEventListener('click', () => {
-    const nombreSubpestana = boton.getAttribute('data-subpestana');
-    activarSubpestana(nombreSubpestana);
+    activarSubpestana(boton.dataset.subpestana);
   });
 });

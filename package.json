@@ -6,12 +6,15 @@
   "author": "Tu Nombre",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "rebuild": "electron-rebuild -f -w better-sqlite3",
+    "postinstall": "electron-rebuild -f -w better-sqlite3"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3"
   },
   "devDependencies": {
+    "@electron/rebuild": "^3.7.0",
     "electron": "^44.7.0",
     "electron-builder": "^24.13.3"
   },
@@ -20,6 +23,8 @@
     "productName": "Vamos Guerreros Administrador",
     "files": [
       "main.js",
+      "preload.js",
+      "db.js",
       "index.html",
       "style.css",
       "js/**/*"

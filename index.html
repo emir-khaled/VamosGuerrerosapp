@@ -36,7 +36,7 @@
             </tr>
           </thead>
           <tbody id="cuerpo-tabla">
-            <!-- Las filas se agregarán aquí desde renderer.js -->
+            <!-- Las filas se agregan desde js/tabla.js -->
           </tbody>
         </table>
         <p id="sin-resultados">No se encontraron registros.</p>
@@ -133,9 +133,13 @@
         <div class="contenido-subpestana activa" id="subcontenido-modificar">
           <div id="tarjeta-formulario-modificar">
             <form id="formulario-modificar-centro" novalidate>
-              <label for="modificar-encargado">Encargado</label>
-              <input type="text" id="modificar-encargado" />
-              <span class="mensaje-error" id="error-modificar-encargado"></span>
+              <label for="modificar-encargado-select">Encargado</label>
+              <select id="modificar-encargado-select"></select>
+              <span class="mensaje-error" id="error-modificar-encargado-select"></span>
+
+              <label for="modificar-encargado-nombre">Nombre del encargado</label>
+              <input type="text" id="modificar-encargado-nombre" />
+              <span class="mensaje-error" id="error-modificar-encargado-nombre"></span>
 
               <label for="modificar-telefono">Teléfono</label>
               <input type="text" id="modificar-telefono" />
@@ -184,17 +188,19 @@
 
       <div id="tarjeta-formulario-alta">
         <form id="formulario-alta-centro" novalidate>
-          <label for="alta-encargado">Encargado</label>
-          <input type="text" id="alta-encargado" />
-          <span class="mensaje-error" id="error-alta-encargado"></span>
+          <label for="alta-encargado-select">Encargado</label>
+          <select id="alta-encargado-select"></select>
+          <span class="mensaje-error" id="error-alta-encargado-select"></span>
 
-          <label for="alta-telefono">Teléfono</label>
-          <input type="text" id="alta-telefono" />
-          <span class="mensaje-error" id="error-alta-telefono"></span>
+          <div id="bloque-nuevo-encargado" class="oculto">
+            <label for="alta-encargado-nombre">Nombre del encargado</label>
+            <input type="text" id="alta-encargado-nombre" />
+            <span class="mensaje-error" id="error-alta-encargado-nombre"></span>
 
-          <label for="alta-correo">Correo electrónico</label>
-          <input type="email" id="alta-correo" name="email" />
-          <span class="mensaje-error" id="error-alta-correo"></span>
+            <label for="alta-telefono">Teléfono</label>
+            <input type="text" id="alta-telefono" />
+            <span class="mensaje-error" id="error-alta-telefono"></span>
+          </div>
 
           <label for="alta-domicilio">Domicilio</label>
           <input type="text" id="alta-domicilio" />
@@ -212,27 +218,21 @@
   </div>
 
   <!-- ORDEN DE CARGA IMPORTANTE:
-       1. registro.js          -> define la clase Registro
-       2. datos.js             -> crea el arreglo "registros" (usa la clase)
-       3. tabla.js             -> dibuja la tabla (usa "registros")
-       4. busqueda.js          -> filtra la tabla (usa "registros" y "dibujarTabla")
-       5. entrega.js           -> define la clase Entrega
-       6. historial.js         -> datos, tabla y suma del historial (usa la clase Entrega)
-       7. detalle.js           -> pantalla de detalle y pestañas (llama a "precargarFormularioModificar")
-       8. gestionar-datos.js   -> modificar datos del centro y darlo de baja
-       9. navegacion.js        -> cambia entre pantallas (llama a "dibujarTabla" al final)
-       10. formulario-alta.js  -> valida y guarda un nuevo registro
-       11. captura-entrega.js  -> valida y guarda una nueva entrega -->
-  <script src="js/registro.js"></script>
-  <script src="js/datos.js"></script>
+       1. registro.js        -> clase Registro
+       2. tabla.js           -> dibuja la tabla con datos de window.api
+       3. busqueda.js        -> consulta la base al escribir y al volver a la lista
+       4. detalle.js         -> pantalla de detalle y pestañas
+       5. navegacion.js      -> cambia de pantalla (debe cargarse antes de formulario-alta.js)
+       6. formulario-alta.js -> alta de centro con selector de encargado -->
+  
   <script src="js/tabla.js"></script>
   <script src="js/busqueda.js"></script>
-  <script src="js/entrega.js"></script>
-  <script src="js/historial.js"></script>
   <script src="js/detalle.js"></script>
+  <script src="js/historial.js"></script>
+  <script src="js/captura-entrega.js"></script>
   <script src="js/gestionar-datos.js"></script>
   <script src="js/navegacion.js"></script>
   <script src="js/formulario-alta.js"></script>
-  <script src="js/captura-entrega.js"></script>
+  
 </body>
 </html>
