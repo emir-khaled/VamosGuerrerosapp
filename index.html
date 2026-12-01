@@ -21,7 +21,10 @@
       <!-- BARRA DE BÚSQUEDA -->
       <div id="barra-busqueda">
         <input type="text" id="buscador" placeholder="Buscar centro..." />
-        <button id="cuadro-alta">Dar de alta</button>
+        <div class="grupo-botones-principal">
+          <button id="cuadro-nuevo-encargado" type="button">Nuevo encargado</button>
+          <button id="cuadro-alta" type="button">Dar de alta</button>
+        </div>
       </div>
 
       <!-- TABLA DE REGISTROS -->
@@ -162,8 +165,7 @@
         <div class="contenido-subpestana" id="subcontenido-baja">
           <div id="tarjeta-dar-de-baja">
             <p>
-              Esta acción eliminará permanentemente este centro de acopio
-              (<strong id="nombre-centro-baja"></strong>) y no se puede deshacer.
+              El centro <strong id="nombre-centro-baja"></strong> dejará de aparecer en la lista. Sus entregas se conservan en la base de datos.
             </p>
             <button type="button" id="boton-confirmar-baja">Dar de baja este centro</button>
           </div>
@@ -192,16 +194,6 @@
           <select id="alta-encargado-select"></select>
           <span class="mensaje-error" id="error-alta-encargado-select"></span>
 
-          <div id="bloque-nuevo-encargado" class="oculto">
-            <label for="alta-encargado-nombre">Nombre del encargado</label>
-            <input type="text" id="alta-encargado-nombre" />
-            <span class="mensaje-error" id="error-alta-encargado-nombre"></span>
-
-            <label for="alta-telefono">Teléfono</label>
-            <input type="text" id="alta-telefono" />
-            <span class="mensaje-error" id="error-alta-telefono"></span>
-          </div>
-
           <label for="alta-domicilio">Domicilio</label>
           <input type="text" id="alta-domicilio" />
           <span class="mensaje-error" id="error-alta-domicilio"></span>
@@ -217,14 +209,44 @@
     </div>
   </div>
 
+  <!-- ========== PANTALLA NUEVO ENCARGADO ========== -->
+  <div class="pantalla" id="pantalla-encargado">
+
+    <header class="encabezado">
+      <div class="fila-encabezado-accion">
+        <button class="boton-volver" data-volver="pantalla-principal">&larr; Volver</button>
+        <h1>Nuevo encargado</h1>
+      </div>
+    </header>
+
+    <div class="contenido-principal">
+      <div id="tarjeta-formulario-encargado">
+        <form id="formulario-encargado" novalidate>
+          <label for="encargado-nombre">Nombre</label>
+          <input type="text" id="encargado-nombre" />
+          <span class="mensaje-error" id="error-encargado-nombre"></span>
+
+          <label for="encargado-telefono">Teléfono</label>
+          <input type="text" id="encargado-telefono" />
+          <span class="mensaje-error" id="error-encargado-telefono"></span>
+
+          <button type="submit">Guardar encargado</button>
+          <p class="mensaje-exito" id="mensaje-exito-encargado">Encargado guardado correctamente.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- ORDEN DE CARGA IMPORTANTE:
-       1. registro.js        -> clase Registro
-       2. tabla.js           -> dibuja la tabla con datos de window.api
-       3. busqueda.js        -> consulta la base al escribir y al volver a la lista
-       4. detalle.js         -> pantalla de detalle y pestañas
-       5. navegacion.js      -> cambia de pantalla (debe cargarse antes de formulario-alta.js)
-       6. formulario-alta.js -> alta de centro con selector de encargado -->
-  
+       1. tabla.js             -> dibuja la tabla (pintarTabla)
+       3. busqueda.js          -> consulta la base al escribir y al volver a la lista
+       4. detalle.js           -> abre el detalle, pestañas y avisa con "centro:seleccionado"
+       5. historial.js         -> entregas y total del centro abierto
+       6. captura-entrega.js   -> registrar y editar entregas
+       7. gestionar-datos.js   -> modificar el centro y darlo de baja
+       8. navegacion.js        -> cambia de pantalla (cambiarPantalla)
+       9. encargados.js        -> alta de encargado (independiente del centro)
+       10. formulario-alta.js  -> alta de centro -->
   <script src="js/tabla.js"></script>
   <script src="js/busqueda.js"></script>
   <script src="js/detalle.js"></script>
@@ -232,7 +254,7 @@
   <script src="js/captura-entrega.js"></script>
   <script src="js/gestionar-datos.js"></script>
   <script src="js/navegacion.js"></script>
+  <script src="js/encargados.js"></script>
   <script src="js/formulario-alta.js"></script>
-  
 </body>
 </html>

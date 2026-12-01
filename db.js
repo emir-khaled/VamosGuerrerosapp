@@ -138,6 +138,10 @@ const listarCentros = () =>
     ORDER BY c.nombre
   `).all();
 
+// Escapa los caracteres con significado especial en LIKE, para que
+// "%" y "_" se busquen como texto y no como comodines.
+const escaparLike = (texto) => texto.replace(/[\\%_]/g, '\\$&');
+
 // Búsqueda sin acentos: "jose" encuentra "José".
 const buscarCentros = (texto) =>
   db.prepare(`
@@ -146,11 +150,11 @@ const buscarCentros = (texto) =>
     FROM centros c
     JOIN encargados e ON e.id = c.encargado_id
     WHERE c.activo = 1
-      AND (sin_acentos(c.nombre) LIKE sin_acentos(@t)
-        OR sin_acentos(c.domicilio) LIKE sin_acentos(@t)
-        OR sin_acentos(e.nombre) LIKE sin_acentos(@t))
+      AND (sin_acentos(c.nombre) LIKE sin_acentos(@t) ESCAPE '\\'
+        OR sin_acentos(c.domicilio) LIKE sin_acentos(@t) ESCAPE '\\'
+        OR sin_acentos(e.nombre) LIKE sin_acentos(@t) ESCAPE '\\')
     ORDER BY c.nombre
-  `).all({ t: `%${texto}%` });
+  `).all({ t: `%${escaparLike(texto)}%` });
 
 // Alta en una sola transacción: si el encargado es nuevo, se inserta
 // junto con el centro. Si algo falla, no queda nada a medio guardar.
@@ -165,12 +169,21 @@ const altaCentro = ({ nombre, domicilio, encargado_id, encargado }) =>
       .run(nombre, domicilio, encargadoId).lastInsertRowid);
   })();
 
-const actualizarCentro = (id, { nombre, domicilio, encargado_id }) => {
-  const info = db.prepare('UPDATE centros SET nombre = ?, domicilio = ?, encargado_id = ? WHERE id = ?')
-    .run(nombre, domicilio, encargado_id, id);
-  if (info.changes === 0) throw new Error('El centro no existe.');
-  return true;
-};
+// Modifica el centro y los datos de su encargado en una sola transacción.
+// Si cualquiera de los dos pasos falla (por ejemplo, teléfono repetido),
+// SQLite revierte los dos: no queda un cambio a medias.
+const modificarCentro = ({ id, nombre, domicilio, encargado }) =>
+  db.transaction(() => {
+    const infoEncargado = db.prepare('UPDATE encargados SET nombre = ?, telefono = ? WHERE id = ?')
+      .run(encargado.nombre, encargado.telefono, encargado.id);
+    if (infoEncargado.changes === 0) throw new Error('El encargado no existe.');
+
+    const infoCentro = db.prepare('UPDATE centros SET nombre = ?, domicilio = ?, encargado_id = ? WHERE id = ?')
+      .run(nombre, domicilio, encargado.id, id);
+    if (infoCentro.changes === 0) throw new Error('El centro no existe.');
+
+    return true;
+  })();
 
 // Borrado lógico: el centro deja de aparecer, pero sus entregas se conservan.
 const darDeBajaCentro = (id) => {
@@ -213,7 +226,7 @@ module.exports = {
   listarCentros,
   buscarCentros,
   altaCentro,
-  actualizarCentro,
+  modificarCentro,
   darDeBajaCentro,
   listarEntregas,
   crearEntrega,

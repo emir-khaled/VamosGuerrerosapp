@@ -23,7 +23,7 @@ contextBridge.exposeInMainWorld('api', {
   listarCentros: () => invocar('centros:listar'),
   buscarCentros: (texto) => invocar('centros:buscar', texto),
   altaCentro: (datos) => invocar('centros:alta', datos),
-  actualizarCentro: (id, datos) => invocar('centros:actualizar', id, datos),
+  modificarCentro: (datos) => invocar('centros:modificar', datos), // centro y encargado en una transacción
   darDeBajaCentro: (id) => invocar('centros:baja', id), // Soft delete: activo = 0
 
   // Entregas

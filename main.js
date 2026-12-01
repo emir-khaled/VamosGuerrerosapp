@@ -100,6 +100,26 @@ const normalizarCentro = (datos) => {
   };
 };
 
+// Para modificar el centro y su encargado en una sola operación.
+const normalizarModificar = (datos) => {
+  validar(datos && esId(datos.id), 'Centro no válido.');
+  validar(datos && esTexto(datos.nombre, 3, 100), 'Nombre de centro inválido.');
+  validar(datos && esTexto(datos.domicilio, 5, 200), 'Domicilio inválido.');
+  validar(datos && datos.encargado && esId(datos.encargado.id), 'Encargado no válido.');
+  validar(esTexto(datos.encargado.nombre, 3, 100), 'Nombre de encargado inválido.');
+  validar(esTelefono(datos.encargado.telefono), 'Teléfono inválido (debe tener 10 dígitos).');
+  return {
+    id: datos.id,
+    nombre: datos.nombre.trim(),
+    domicilio: datos.domicilio.trim(),
+    encargado: {
+      id: datos.encargado.id,
+      nombre: datos.encargado.nombre.trim(),
+      telefono: datos.encargado.telefono.replace(/\s/g, ''),
+    },
+  };
+};
+
 // Para el alta: encargado existente (encargado_id) o nuevo (encargado), no ambos.
 const normalizarAlta = (datos) => {
   validar(datos && esTexto(datos.nombre, 3, 100), 'Nombre de centro inválido.');
@@ -183,6 +203,12 @@ const registrarHandlers = () => {
   registrar('centros:alta',
     (datos) => db.altaCentro(normalizarAlta(datos)),
     'No se pudo guardar el centro.');
+
+  // Modifica centro y encargado en una sola transacción: o se guardan
+  // los dos cambios, o ninguno.
+  registrar('centros:modificar',
+    (datos) => db.modificarCentro(normalizarModificar(datos)),
+    'No se pudieron guardar los cambios.');
 
   registrar('centros:actualizar',
     (id, datos) => {

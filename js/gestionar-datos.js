@@ -3,10 +3,9 @@
 // Pestaña "Gestionar datos" del centro abierto.
 //
 // - Modificar datos: el selector elige el encargado del centro.
-//   El nombre y teléfono que se muestran son los de ese encargado;
-//   al guardar, se actualizan en la tabla encargados (y por tanto
-//   se reflejan en todos sus centros) y el centro con su domicilio,
-//   nombre y encargado_id.
+//   Al guardar, se envía todo en una sola operación
+//   (window.api.modificarCentro), que actualiza el centro y el
+//   encargado en una transacción: o se guardan los dos, o ninguno.
 // - Dar de baja: borrado lógico (activo = 0). Las entregas se conservan.
 // ==========================================================
 
@@ -137,21 +136,21 @@ formularioModificar.addEventListener('submit', async (evento) => {
     return;
   }
 
+  const nombreCentro = inputCentro.value.trim();
+  const domicilio = inputDomicilio.value.trim();
   const encargadoId = Number(selectEncargado.value);
-  const nuevoNombreCentro = inputCentro.value.trim();
+  const telefono = inputTelefono.value.replace(/\s/g, '');
+  const nombreEncargado = inputEncargadoNombre.value.trim();
 
   botonGuardarModificar.disabled = true;
 
   try {
-    await window.api.actualizarEncargado(encargadoId, {
-      nombre: inputEncargadoNombre.value.trim(),
-      telefono: inputTelefono.value.replace(/\s/g, ''),
-    });
-
-    await window.api.actualizarCentro(centroSeleccionado.id, {
-      nombre: nuevoNombreCentro,
-      domicilio: inputDomicilio.value.trim(),
-      encargado_id: encargadoId,
+    // Una sola operación: el centro y su encargado se guardan en una transacción.
+    await window.api.modificarCentro({
+      id: centroSeleccionado.id,
+      nombre: nombreCentro,
+      domicilio,
+      encargado: { id: encargadoId, nombre: nombreEncargado, telefono },
     });
   } catch (error) {
     console.error('No se pudieron guardar los cambios:', error);
@@ -162,15 +161,14 @@ formularioModificar.addEventListener('submit', async (evento) => {
   }
 
   // Reflejamos los cambios en la pantalla de detalle.
-  const encargado = encargados.find((e) => e.id === encargadoId);
-  centroSeleccionado.nombre = nuevoNombreCentro;
-  centroSeleccionado.domicilio = inputDomicilio.value.trim();
+  centroSeleccionado.nombre = nombreCentro;
+  centroSeleccionado.domicilio = domicilio;
   centroSeleccionado.encargado_id = encargadoId;
-  centroSeleccionado.encargado_nombre = inputEncargadoNombre.value.trim();
-  centroSeleccionado.encargado_telefono = inputTelefono.value.replace(/\s/g, '');
+  centroSeleccionado.encargado_nombre = nombreEncargado;
+  centroSeleccionado.encargado_telefono = telefono;
 
-  document.getElementById('nombre-centro-detalle').textContent = nuevoNombreCentro;
-  document.getElementById('nombre-centro-baja').textContent = nuevoNombreCentro;
+  document.getElementById('nombre-centro-detalle').textContent = nombreCentro;
+  document.getElementById('nombre-centro-baja').textContent = nombreCentro;
 
   // Recargamos el selector para que refleje el teléfono nuevo.
   await cargarSelectorEncargados();

@@ -543,3 +543,70 @@ tbody tr:hover {
 #boton-confirmar-baja:hover {
   background: #b91c1c;
 }
+
+.grupo-botones-principal {
+  display: flex;
+  gap: 10px;
+}
+
+#cuadro-nuevo-encargado {
+  height: 44px;
+  padding: 0 16px;
+  background: #334155;
+  color: #f8fafc;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#cuadro-nuevo-encargado:hover {
+  background: #1e293b;
+}
+
+#tarjeta-formulario-encargado {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 30px 35px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+#formulario-encargado label {
+  display: block;
+  margin-top: 14px;
+  margin-bottom: 4px;
+  font-size: 0.9rem;
+  color: #334155;
+  font-weight: 600;
+}
+
+#formulario-encargado input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+#formulario-encargado input.campo-invalido {
+  border-color: #dc2626;
+}
+
+#formulario-encargado button[type="submit"] {
+  margin-top: 22px;
+  width: 100%;
+  padding: 10px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+#formulario-encargado button[type="submit"]:hover {
+  background: #1d4ed8;
+}
